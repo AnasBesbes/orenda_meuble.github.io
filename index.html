@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Orenda | Meubles & Déco</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#fbf4ee;
+      --bg2:#fffaf6;
+
+      --ink:#2b221c;
+      --muted:#6b5b51;
+
+      --gold:#caa24d;
+      --goldSoft: rgba(202,162,77,.22);
+
+      --card: rgba(255,255,255,.78);
+      --card2: rgba(255,255,255,.62);
+
+      --shadow: 0 24px 60px rgba(43,34,28,.14);
+      --shadow2: 0 12px 30px rgba(43,34,28,.10);
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{height:100%;}
+
+    /* ✅ SCROLL + ✅ HAUT NON COUPÉ */
+    body{
+      font-family:Poppins, sans-serif;
+      color:var(--ink);
+      min-height:100vh;
+
+      display:flex;
+      justify-content:center;
+      align-items:flex-start; /* ✅ correction */
+
+      background: radial-gradient(900px 520px at 50% 18%, var(--bg2), var(--bg));
+
+      /* ✅ Safe-area iPhone + un peu plus de marge en haut */
+      padding:
+        calc(28px + env(safe-area-inset-top))
+        calc(18px + env(safe-area-inset-right))
+        calc(18px + env(safe-area-inset-bottom))
+        calc(18px + env(safe-area-inset-left));
+
+      overflow-y:auto;
+      overflow-x:hidden;
+      -webkit-overflow-scrolling: touch;
+
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+
+    /* Fond subtil (particules dorées) */
+    .sparkles{position:fixed; inset:0; z-index:-3;}
+    canvas{width:100%; height:100%;}
+
+    /* Halo doux derrière */
+    .halo{
+      position:fixed;
+      width: min(900px, 95vw);
+      height: min(900px, 95vw);
+      border-radius:50%;
+      background: radial-gradient(circle at 50% 50%, rgba(202,162,77,.18), transparent 60%);
+      filter: blur(2px);
+      z-index:-2;
+      pointer-events:none;
+    }
+
+    /* Couronne */
+    .wreath-wrap{
+      position:fixed; inset:0;
+      display:grid; place-items:center;
+      z-index:-1; pointer-events:none; opacity:.95;
+    }
+    .ring{
+      width:min(560px, 96vw);
+      aspect-ratio:1/1;
+      border-radius:50%;
+      border:2px solid rgba(202,162,77,.28);
+      box-shadow: 0 0 0 12px rgba(202,162,77,.06);
+      position:relative;
+    }
+    .leaf{
+      position:absolute;
+      width:44px;height:18px;
+      border-radius:18px;
+      background: radial-gradient(circle at 30% 35%, rgba(155,190,130,.75), rgba(78,122,78,.65));
+      box-shadow:0 10px 18px rgba(43,34,28,.08);
+      transform-origin:center;
+      opacity:.9;
+    }
+    .leaf::after{
+      content:"";
+      position:absolute; inset:3px 10px 3px 10px;
+      border-radius:18px;
+      background: rgba(255,255,255,.14);
+      transform: rotate(-10deg);
+    }
+    .speck{
+      position:absolute;
+      width:4px;height:4px;
+      border-radius:50%;
+      background: rgba(202,162,77,.55);
+      box-shadow: 0 0 10px rgba(202,162,77,.45);
+      opacity:.9;
+    }
+
+    /* Carte premium */
+    .card{
+      width: 430px;
+      max-width: 100%;
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border-radius: 28px;
+      position:relative;
+      text-align:center;
+      padding: 26px 22px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(202,162,77,.22);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+
+      /* ✅ pour que le scroll marche bien sur petit écran */
+      margin: 18px 0;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      border-radius: 30px;
+      padding:2px;
+      background: linear-gradient(135deg, rgba(202,162,77,.55), rgba(255,255,255,.18), rgba(202,162,77,.35));
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events:none;
+    }
+
+    .top-glow{
+      position:absolute;
+      inset:-2px -2px auto -2px;
+      height:120px;
+      border-radius:28px 28px 18px 18px;
+      background: linear-gradient(180deg, rgba(202,162,77,.20), transparent);
+      pointer-events:none;
+    }
+
+    /* Logo */
+    .logo{
+      width: 148px;
+      height: 148px;
+      border-radius: 24px;
+      object-fit: cover;
+      background:#fff;
+      border:1px solid rgba(202,162,77,.28);
+      box-shadow: var(--shadow2);
+    }
+
+    /* Nom */
+    .brand{
+      margin-top:14px;
+      font-family:"Great Vibes", cursive;
+      font-size: 56px;
+      line-height: 1;
+      color:#3a2b22;
+      letter-spacing: .6px;
+    }
+    .sub{
+      margin-top: 6px;
+      font-size: 13px;
+      letter-spacing: .22em;
+      color: rgba(107,91,81,.95);
+      text-transform: uppercase;
+    }
+
+    .tagline{
+      margin: 14px auto 0;
+      max-width: 360px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-top:14px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(202,162,77,.30);
+      background: rgba(202,162,77,.10);
+      color:#3a2b22;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .badge i{color:var(--gold);}
+
+    .divider{
+      height:1px;
+      width: 86%;
+      margin: 18px auto 14px;
+      background: linear-gradient(90deg, transparent, rgba(202,162,77,.42), transparent);
+    }
+
+    /* Boutons */
+    .buttons{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-top: 6px;
+    }
+
+    .btn, .btnbutton{
+      min-height: 54px;
+      width:100%;
+      border-radius: 18px;
+      border: 1px solid rgba(202,162,77,.26);
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 10px 22px rgba(43,34,28,.06);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 12px 14px;
+      gap: 12px;
+
+      text-decoration:none;
+      color: var(--ink);
+      font-weight: 700;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select:none;
+      cursor:pointer;
+    }
+
+    .left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 0;
+    }
+
+    .icon{
+      width:40px;
+      height:40px;
+      border-radius: 14px;
+      display:grid;
+      place-items:center;
+      background: rgba(202,162,77,.12);
+      border:1px solid rgba(202,162,77,.22);
+      flex: 0 0 auto;
+    }
+    .icon i{
+      font-size:18px;
+      color: var(--gold);
+    }
+
+    .label{
+      text-align:left;
+      line-height:1.05;
+      min-width:0;
+    }
+    .label .t1{
+      font-size: 14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .label .t2{
+      margin-top:4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(107,91,81,.92);
+    }
+
+    .chev{
+      color: rgba(107,91,81,.7);
+      font-size: 14px;
+      padding-left: 8px;
+      flex: 0 0 auto;
+    }
+
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(202,162,77,.12);
+      border-color: rgba(202,162,77,.45);
+      box-shadow: 0 16px 30px rgba(43,34,28,.10);
+    }
+    .btn:active, .btnbutton:active{
+      transform: translateY(1px) scale(.99);
+    }
+
+    .primary{
+      background: linear-gradient(180deg, rgba(202,162,77,.96), rgba(202,162,77,.82));
+      border-color: rgba(202,162,77,.75);
+      box-shadow: 0 18px 34px rgba(202,162,77,.22);
+      color:#221a14;
+    }
+    .primary .icon{
+      background: rgba(255,255,255,.22);
+      border-color: rgba(255,255,255,.25);
+    }
+    .primary .icon i{color:#221a14;}
+    .primary .label .t2{color: rgba(34,26,20,.75);}
+    .primary .chev{color: rgba(34,26,20,.70);}
+
+    .footer{
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(107,91,81,.95);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+
+    /* Notification */
+    .notification{
+      position:fixed;
+      left: 18px; right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      margin:0 auto;
+      max-width: 560px;
+
+      background: rgba(202,162,77,.94);
+      color: #221a14;
+      border: 1px solid rgba(202,162,77,.75);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align:center;
+      transform: translateY(140%);
+      transition: .26s ease;
+      box-shadow: 0 18px 36px rgba(43,34,28,.16);
+      font-weight: 800;
+      z-index: 50;
+    }
+    .notification.show{ transform: translateY(0); }
+
+    /* Mobile */
+    @media (max-width: 420px){
+      .card{padding:22px 18px 18px;}
+      .brand{font-size:48px;}
+      .logo{width:132px;height:132px;border-radius:22px;}
+      .ring{width:min(520px, 96vw);}
+    }
+
+    /* Accessibilité: réduit animations */
+    @media (prefers-reduced-motion: reduce){
+      .btn, .btnbutton, .notification{transition:none;}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sparkles"><canvas id="sparkCanvas"></canvas></div>
+  <div class="halo"></div>
+
+  <div class="wreath-wrap">
+    <div class="ring" id="ring"></div>
+  </div>
+
+  <main class="card" role="main" aria-label="Carte de visite Orenda">
+    <div class="top-glow"></div>
+
+    <img class="logo" src="logo.jpeg" alt="Orenda - Meubles & Déco" />
+
+    <div class="brand">Orenda</div>
+    <div class="sub">MEUBLES &amp; DÉCO</div>
+
+    <p class="tagline">
+      <strong>Orenda Meuble – L’excellence du mobilier</strong><br>
+      Des créations raffinées alliant design, qualité et confort durable ✨
+    </p>
+
+    <div class="badge">
+      <i class="fa-solid fa-crown"></i>
+      Mobilier • Décoration • Sur-mesure
+    </div>
+
+    <div class="divider"></div>
+
+    <section class="buttons" aria-label="Actions">
+
+      <!-- 📞 Appeler -->
+      <a class="btn" href="tel:+21653964463" aria-label="Appeler Orenda">
+        <div class="left">
+          <div class="icon"><i class="fa-solid fa-phone"></i></div>
+          <div class="label">
+            <div class="t1">Appeler</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+      </a>
+
+      <!-- 💬 WhatsApp -->
+      <a class="btn" target="_blank" rel="noopener"
+         href="https://wa.me/21653964463" aria-label="WhatsApp Orenda">
+        <div class="left">
+          <div class="icon"><i class="fa-brands fa-whatsapp"></i></div>
+          <div class="label">
+            <div class="t1">WhatsApp</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+      </a>
+
+      <!-- 📘 Facebook -->
+      <a class="btn" target="_blank" rel="noopener"
+         href="https://www.facebook.com/share/177u1D5VZn/?mibextid=wwXIfr" aria-label="Facebook Orenda">
+        <div class="left">
+          <div class="icon"><i class="fa-brands fa-facebook-f"></i></div>
+          <div class="label">
+            <div class="t1">Facebook</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+      </a>
+
+      <!-- 📸 Instagram -->
+      <a class="btn" target="_blank" rel="noopener"
+         href="https://www.instagram.com/orenda_meuble?igsh=MTJwMThtbjcyNGhzaw==" aria-label="Instagram Orenda">
+        <div class="left">
+          <div class="icon"><i class="fa-brands fa-instagram"></i></div>
+          <div class="label">
+            <div class="t1">Instagram</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+      </a>
+
+      <!-- 📍 Localisation -->
+      <a class="btn" target="_blank" rel="noopener"
+         href="https://www.google.com/maps?q=34.820911,10.752964" aria-label="Localisation Orenda">
+        <div class="left">
+          <div class="icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div class="label">
+            <div class="t1">Localisation</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+      </a>
+
+      <!-- 🗂️ Enregistrer contact -->
+      <button id="saveContact" class="btnbutton primary" type="button" aria-label="Enregistrer le contact Orenda">
+        <div class="left">
+          <div class="icon"><i class="fa-solid fa-address-card"></i></div>
+          <div class="label">
+            <div class="t1">Enregistrer le contact</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+      </button>
+
+    </section>
+
+    <div class="footer">
+      <i class="fa-solid fa-sparkles" style="color: var(--gold);"></i>
+      <span>Merci pour votre visite</span>
+    </div>
+  </main>
+
+  <div class="notification" id="notification">Contact ajouté à votre téléphone.</div>
+
+  <script>
+    /* ============== Couronne ============== */
+    const ring = document.getElementById("ring");
+    const leafCount = 30;
+    const specks = 20;
+
+    function buildWreath(){
+      ring.innerHTML = "";
+      const radius = ring.clientWidth / 2 - 18;
+
+      for (let i = 0; i < leafCount; i++) {
+        const leaf = document.createElement("div");
+        leaf.className = "leaf";
+
+        const angle = (360 / leafCount) * i;
+        const rad = (angle * Math.PI) / 180;
+
+        const x = Math.cos(rad) * radius;
+        const y = Math.sin(rad) * radius;
+
+        const scale = 0.78 + Math.random() * 0.42;
+        leaf.style.width = `${44 * scale}px`;
+        leaf.style.height = `${18 * scale}px`;
+        leaf.style.left = `calc(50% + ${x}px)`;
+        leaf.style.top  = `calc(50% + ${y}px)`;
+        leaf.style.opacity = (0.72 + Math.random() * 0.22).toFixed(2);
+
+        const tilt = angle + (Math.random()*18 - 9) + 20;
+        leaf.style.transform = `translate(-50%, -50%) rotate(${tilt}deg)`;
+
+        ring.appendChild(leaf);
+      }
+
+      for (let i = 0; i < specks; i++){
+        const s = document.createElement("div");
+        s.className = "speck";
+        const a = Math.random() * Math.PI * 2;
+        const r = (radius - 12) + Math.random() * 18;
+        s.style.left = `calc(50% + ${Math.cos(a)*r}px)`;
+        s.style.top  = `calc(50% + ${Math.sin(a)*r}px)`;
+        s.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+        ring.appendChild(s);
+      }
+    }
+
+    buildWreath();
+    window.addEventListener("resize", buildWreath);
+
+    /* ============== Particules dorées ============== */
+    const canvas = document.getElementById("sparkCanvas");
+    const ctx = canvas.getContext("2d");
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function resize(){
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const dots = Array.from({length: prefersReduced ? 0 : 64}).map(() => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.1 + 0.8,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      a: Math.random() * 0.22 + 0.08
+    }));
+
+    function draw(){
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      for(const d of dots){
+        d.x += d.vx; d.y += d.vy;
+        if(d.x < -20) d.x = window.innerWidth + 20;
+        if(d.x > window.innerWidth + 20) d.x = -20;
+        if(d.y < -20) d.y = window.innerHeight + 20;
+        if(d.y > window.innerHeight + 20) d.y = -20;
+
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(202,162,77,${d.a})`;
+        ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    if(!prefersReduced) draw();
+
+    /* ============== vCard ============== */
+    function downloadVCard(){
+      const card = `BEGIN:VCARD
+VERSION:3.0
+FN:Orenda Meubles & Déco
+ORG:Orenda
+TITLE:Meubles & Décoration
+TEL;TYPE=CELL:+21653964463
+
+
+END:VCARD`;
+
+      const blob = new Blob([card], {type:"text/vcard"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Orenda_Contact.vcf";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("saveContact").addEventListener("click", () => {
+      downloadVCard();
+      const notif = document.getElementById("notification");
+      notif.classList.add("show");
+      setTimeout(() => notif.classList.remove("show"), 2600);
+    });
+  </script>
+</body>
+</html>
